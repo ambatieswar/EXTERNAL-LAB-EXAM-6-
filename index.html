@@ -1,33 +1,43 @@
-
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Simple Calculator</title>
+    <title>Advanced Scientific Calculator</title>
 
     <style>
         body {
-            font-family: Arial;
-            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            background: #e8edf5;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            margin: 0;
         }
 
         .calculator {
-            background: #222;
+            background: #1e293b;
             padding: 20px;
-            border-radius: 10px;
-            width: 280px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 30px #0004;
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
         }
 
         #display {
             width: 100%;
-            height: 50px;
-            font-size: 25px;
-            margin-bottom: 15px;
-            text-align: right;
+            height: 65px;
             box-sizing: border-box;
+            font-size: 25px;
+            text-align: right;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #f8fafc;
         }
 
         .buttons {
@@ -37,101 +47,254 @@
         }
 
         button {
-            height: 50px;
-            font-size: 20px;
+            height: 48px;
+            font-size: 16px;
             border: none;
-            border-radius: 5px;
+            border-radius: 7px;
             cursor: pointer;
-            background: white;
+            background: #e2e8f0;
+            color: #111827;
         }
 
         button:hover {
-            background: lightgray;
+            opacity: 0.8;
         }
 
         .operator {
-            background: orange;
+            background: #f59e0b;
         }
 
-        .clear {
-            background: red;
-            color: white;
+        .scientific {
+            background: #38bdf8;
         }
 
         .equal {
-            background: green;
+            background: #22c55e;
             color: white;
+        }
+
+        .clear {
+            background: #ef4444;
+            color: white;
+        }
+
+        .history {
+            color: white;
+            margin-top: 15px;
+            font-size: 13px;
+            max-height: 90px;
+            overflow-y: auto;
+        }
+
+        .history p {
+            margin: 5px 0;
+            color: #cbd5e1;
+        }
+
+        .mode {
+            color: white;
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="calculator">
+<div class="calculator">
 
-        <input type="text" id="display" readonly>
+    <h2>Scientific Calculator</h2>
 
-        <div class="buttons">
+    <div class="mode" id="mode">Angle Mode: DEG</div>
 
-            <button class="clear" onclick="clearDisplay()">C</button>
-            <button onclick="deleteLast()">DEL</button>
-            <button class="operator" onclick="addValue('/')">/</button>
-            <button class="operator" onclick="addValue('*')">*</button>
+    <input type="text" id="display" readonly>
 
-            <button onclick="addValue('7')">7</button>
-            <button onclick="addValue('8')">8</button>
-            <button onclick="addValue('9')">9</button>
-            <button class="operator" onclick="addValue('-')">-</button>
+    <div class="buttons">
 
-            <button onclick="addValue('4')">4</button>
-            <button onclick="addValue('5')">5</button>
-            <button onclick="addValue('6')">6</button>
-            <button class="operator" onclick="addValue('+')">+</button>
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button onclick="deleteLast()">DEL</button>
+        <button class="scientific" onclick="toggleAngle()">DEG/RAD</button>
+        <button class="operator" onclick="addValue('/')">÷</button>
 
-            <button onclick="addValue('1')">1</button>
-            <button onclick="addValue('2')">2</button>
-            <button onclick="addValue('3')">3</button>
-            <button class="equal" onclick="calculate()">=</button>
+        <button class="scientific" onclick="addValue('sin(')">sin</button>
+        <button class="scientific" onclick="addValue('cos(')">cos</button>
+        <button class="scientific" onclick="addValue('tan(')">tan</button>
+        <button class="operator" onclick="addValue('*')">×</button>
 
-            <button onclick="addValue('0')">0</button>
-            <button onclick="addValue('.')">.</button>
+        <button class="scientific" onclick="addValue('log(')">log</button>
+        <button class="scientific" onclick="addValue('ln(')">ln</button>
+        <button class="scientific" onclick="addValue('sqrt(')">√</button>
+        <button class="operator" onclick="addValue('-')">−</button>
 
-        </div>
+        <button class="scientific" onclick="addValue('^2')">x²</button>
+        <button class="scientific" onclick="addValue('^')">xʸ</button>
+        <button class="scientific" onclick="addValue('!')">n!</button>
+        <button class="operator" onclick="addValue('+')">+</button>
+
+        <button onclick="addValue('7')">7</button>
+        <button onclick="addValue('8')">8</button>
+        <button onclick="addValue('9')">9</button>
+        <button class="scientific" onclick="addValue('(')">(</button>
+
+        <button onclick="addValue('4')">4</button>
+        <button onclick="addValue('5')">5</button>
+        <button onclick="addValue('6')">6</button>
+        <button class="scientific" onclick="addValue(')')">)</button>
+
+        <button onclick="addValue('1')">1</button>
+        <button onclick="addValue('2')">2</button>
+        <button onclick="addValue('3')">3</button>
+        <button class="scientific" onclick="addValue('π')">π</button>
+
+        <button onclick="addValue('0')">0</button>
+        <button onclick="addValue('.')">.</button>
+        <button class="scientific" onclick="addValue('e')">e</button>
+        <button class="equal" onclick="calculate()">=</button>
+
     </div>
 
-    <script>
+    <div class="history">
+        <h3>Calculation History</h3>
+        <div id="history"></div>
+    </div>
 
-        function addValue(value) {
-            document.getElementById("display").value += value;
+</div>
+
+<script>
+
+    let isDegree = true;
+
+    const display = document.getElementById("display");
+
+    function addValue(value) {
+        if (display.value === "Error") {
+            display.value = "";
+        }
+        display.value += value;
+    }
+
+    function clearDisplay() {
+        display.value = "";
+    }
+
+    function deleteLast() {
+        display.value = display.value.slice(0, -1);
+    }
+
+    function toggleAngle() {
+        isDegree = !isDegree;
+
+        document.getElementById("mode").innerText =
+            "Angle Mode: " + (isDegree ? "DEG" : "RAD");
+    }
+
+    function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 170) {
+            throw new Error("Invalid factorial");
         }
 
-        function clearDisplay() {
-            document.getElementById("display").value = "";
+        let result = 1;
+
+        for (let i = 1; i <= n; i++) {
+            result *= i;
         }
 
-        function deleteLast() {
-            let display = document.getElementById("display");
-            display.value = display.value.slice(0, -1);
-        }
+        return result;
+    }
 
-        function calculate() {
-            let display = document.getElementById("display");
+    function calculate() {
 
-            try {
-                display.value = Function(
-                    '"use strict"; return (' + display.value + ')'
-                )();
+        let expression = display.value;
 
-                if (!Number.isFinite(Number(display.value))) {
-                    display.value = "Error";
-                }
+        if (expression === "") return;
+
+        try {
+
+            expression = expression.replace(/π/g, "Math.PI");
+            expression = expression.replace(/\be\b/g, "Math.E");
+
+            expression = expression.replace(
+                /sin\(/g,
+                "Math.sin("
+            );
+
+            expression = expression.replace(
+                /cos\(/g,
+                "Math.cos("
+            );
+
+            expression = expression.replace(
+                /tan\(/g,
+                "Math.tan("
+            );
+
+            expression = expression.replace(
+                /log\(/g,
+                "Math.log10("
+            );
+
+            expression = expression.replace(
+                /ln\(/g,
+                "Math.log("
+            );
+
+            expression = expression.replace(
+                /sqrt\(/g,
+                "Math.sqrt("
+            );
+
+            if (isDegree) {
+                expression = expression.replace(
+                    /Math\.(sin|cos|tan)\(([^()]*)\)/g,
+                    function(match, fn, value) {
+                        return "Math." + fn +
+                        "((" + value + ") * Math.PI / 180)";
+                    }
+                );
             }
-            catch {
-                display.value = "Error";
+
+            // Convert powers
+            expression = expression.replace(
+                /(\d+(?:\.\d+)?|\([^()]*\)|Math\.PI|Math\.E)\^(\d+(?:\.\d+)?|\([^()]*\))/g,
+                "Math.pow($1,$2)"
+            );
+
+            // Convert factorials
+            expression = expression.replace(
+                /(\d+(?:\.\d+)?)!/g,
+                "factorial($1)"
+            );
+
+            // Allow only calculator-generated mathematical expressions
+            if (!/^[0-9+\-*/().,\sA-Za-z_]+$/.test(expression)) {
+                throw new Error("Invalid expression");
             }
+
+            let result = Function(
+                "factorial",
+                '"use strict"; return (' + expression + ')'
+            )(factorial);
+
+            if (!Number.isFinite(result)) {
+                throw new Error("Math error");
+            }
+
+            let original = display.value;
+
+            display.value = Number(result.toPrecision(12)).toString();
+
+            let history = document.getElementById("history");
+
+            let item = document.createElement("p");
+            item.textContent = original + " = " + display.value;
+
+            history.prepend(item);
+
         }
+        catch (error) {
+            display.value = "Error";
+        }
+    }
 
-    </script>
-
-</body>
-</html>
+</script>
